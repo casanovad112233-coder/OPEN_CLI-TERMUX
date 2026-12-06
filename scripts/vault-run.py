@@ -20,6 +20,14 @@ SAFE_ENV_KEYS = {
 }
 
 
+def _reject_symlink_components(path: Path) -> None:
+    current = Path(path.anchor)
+    for part in path.parts[1:]:
+        current = current / part
+        if current.is_symlink():
+            raise ValueError("vault path contains a symlink component")
+
+
 def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
     result: dict[str, object] = {}
     for key, value in pairs:
@@ -30,9 +38,15 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
 
 
 def _load_vault(vault: Path, age: str) -> dict[str, str]:
+    _reject_symlink_components(vault)
     if vault.is_symlink() or not vault.is_file():
         raise ValueError("vault is missing, not a regular file, or is a symlink")
+    parent_info = vault.parent.stat()
+    if not stat.S_ISDIR(parent_info.st_mode) or stat.S_IMODE(parent_info.st_mode) & 0o077:
+        raise ValueError("vault parent directory permissions must be 0700 or stricter")
     info = vault.stat()
+    if not stat.S_ISREG(info.st_mode):
+        raise ValueError("vault must be a regular file")
     if hasattr(os, "getuid") and info.st_uid != os.getuid():
         raise ValueError("vault is not owned by the current user")
     if stat.S_IMODE(info.st_mode) & 0o077:
