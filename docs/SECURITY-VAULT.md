@@ -18,7 +18,7 @@ python scripts/vault-init.py
 
 The default encrypted file is stored outside Git at `~/.local/share/open-cli-termux/vault.age`. Its parent directory must be private (mode 0700); the vault file is mode 0600. Existing vaults are never overwritten.
 
-For a custom `OPEN_CLI_VAULT` path, its parent directory must already exist, must not contain symlink path components, and must have private permissions (0700 or stricter).
+For a custom `OPEN_CLI_VAULT` path, its parent directory must already exist, must not contain symlink path components, must have private permissions (0700 or stricter), and the vault must remain outside the Git working tree.
 
 ## Run a command
 
