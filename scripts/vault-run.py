@@ -39,6 +39,9 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
 
 def _load_vault(vault: Path, age: str) -> dict[str, str]:
     _reject_symlink_components(vault)
+    repo_root = Path(__file__).resolve().parents[1]
+    if vault.resolve().is_relative_to(repo_root):
+        raise ValueError("Vault must be stored outside the Git repository")
     if vault.is_symlink() or not vault.is_file():
         raise ValueError("vault is missing, not a regular file, or is a symlink")
     parent_info = vault.parent.stat()
@@ -92,6 +95,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         os.execvpe(args.command[0], args.command, env)
     except OSError as exc:
+        env.clear()
         print(f"[ERROR] Could not execute command: {exc}", file=sys.stderr)
         return 127
 
