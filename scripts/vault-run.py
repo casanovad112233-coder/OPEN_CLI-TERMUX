@@ -1,27 +1,62 @@
 #!/usr/bin/env python3
-"""Decrypt an age vault in memory and launch one child process with selected API keys."""
+"""Unlock an age vault in memory and launch one command with allowlisted API keys."""
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 from pathlib import Path
 
-ALLOWED_KEYS = {
-    "OPENAI_API_KEY",
-    "GEMINI_API_KEY",
-    "ANTHROPIC_API_KEY",
-}
+ALLOWED_KEYS = {"OPENAI_API_KEY", "GEMINI_API_KEY", "ANTHROPIC_API_KEY"}
 DEFAULT_VAULT = Path.home() / ".local" / "share" / "open-cli-termux" / "vault.age"
+SAFE_ENV_KEYS = {
+    "HOME", "PATH", "PREFIX", "TMPDIR", "TMP", "TEMP", "TERM", "LANG",
+    "LC_ALL", "COLORTERM", "LD_LIBRARY_PATH", "LD_PRELOAD",
+    "ANDROID_ROOT", "ANDROID_DATA", "EXTERNAL_STORAGE",
+}
 
 
-def main() -> int:
-    if len(sys.argv) < 2 or sys.argv[1] in {"-h", "--help"}:
-        print("Usage: python scripts/vault-run.py COMMAND [ARG ...]")
-        print("Decrypts the local age vault in memory, then launches COMMAND.")
-        return 0 if len(sys.argv) >= 2 else 2
+def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("vault contains duplicate JSON keys")
+        result[key] = value
+    return result
+
+
+def _load_vault(vault: Path, age: str) -> dict[str, str]:
+    if vault.is_symlink() or not vault.is_file():
+        raise ValueError("vault is missing, not a regular file, or is a symlink")
+    info = vault.stat()
+    if hasattr(os, "getuid") and info.st_uid != os.getuid():
+        raise ValueError("vault is not owned by the current user")
+    if stat.S_IMODE(info.st_mode) & 0o077:
+        raise ValueError("vault permissions are too broad; set mode 0600")
+
+    result = subprocess.run([age, "--decrypt", str(vault)], stdout=subprocess.PIPE, check=True)
+    data = json.loads(result.stdout.decode("utf-8"), object_pairs_hook=_unique_object)
+    if not isinstance(data, dict) or not data:
+        raise ValueError("vault must contain a non-empty JSON object")
+    if set(data) - ALLOWED_KEYS:
+        raise ValueError("vault contains unsupported variable names")
+    if any(not isinstance(value, str) or not value for value in data.values()):
+        raise ValueError("vault values must be non-empty strings")
+    return data  # type: ignore[return-value]
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Run one command with API keys decrypted from the local age vault."
+    )
+    parser.add_argument("command", nargs=argparse.REMAINDER, help="command and its arguments")
+    args = parser.parse_args(argv)
+    if not args.command:
+        parser.error("a command is required")
 
     age = shutil.which("age")
     if age is None:
@@ -29,39 +64,22 @@ def main() -> int:
         return 2
 
     vault = Path(os.environ.get("OPEN_CLI_VAULT", str(DEFAULT_VAULT))).expanduser()
-    if vault.is_symlink() or not vault.is_file():
-        print(f"[ERROR] Vault not found or is a symlink: {vault}", file=sys.stderr)
-        return 2
-    if vault.stat().st_mode & 0o077:
-        print("[ERROR] Vault permissions are too broad. Run: chmod 600 ~/.local/share/open-cli-termux/vault.age", file=sys.stderr)
-        return 2
-
     try:
-        # age prompts on the controlling terminal; decrypted bytes are captured in memory.
-        result = subprocess.run(
-            [age, "--decrypt", str(vault)],
-            stdout=subprocess.PIPE,
-            check=True,
-        )
-        data = json.loads(result.stdout.decode("utf-8"))
-        if not isinstance(data, dict) or not data:
-            raise ValueError("vault must contain a non-empty JSON object")
-        if set(data) - ALLOWED_KEYS:
-            raise ValueError("vault contains unsupported variable names")
-        if any(not isinstance(k, str) or not isinstance(v, str) or not v for k, v in data.items()):
-            raise ValueError("vault values must be non-empty strings")
+        data = _load_vault(vault, age)
     except (OSError, subprocess.CalledProcessError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
         print(f"[ERROR] Could not unlock or validate vault: {exc}", file=sys.stderr)
         return 1
 
-    env = os.environ.copy()
-    for name in ALLOWED_KEYS:
-        env.pop(name, None)
+    # Do not pass arbitrary inherited variables (which may contain unrelated secrets)
+    # to the child. Keep only the small runtime set needed by Termux and common CLIs.
+    env = {key: value for key, value in os.environ.items() if key in SAFE_ENV_KEYS}
     env.update(data)
     data.clear()
-    # Replace this process so credentials are not retained in an extra Python parent.
-    os.execvpe(sys.argv[1], sys.argv[1:], env)
-    return 127
+    try:
+        os.execvpe(args.command[0], args.command, env)
+    except OSError as exc:
+        print(f"[ERROR] Could not execute command: {exc}", file=sys.stderr)
+        return 127
 
 
 if __name__ == "__main__":
