@@ -55,6 +55,8 @@ def main() -> int:
         return 1
 
     env = os.environ.copy()
+    for name in ALLOWED_KEYS:
+        env.pop(name, None)
     env.update(data)
     data.clear()
     # Replace this process so credentials are not retained in an extra Python parent.
