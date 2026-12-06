@@ -12,3 +12,6 @@ Secure Cloud AI Multi-Agent CLI Environment for Android Termux.
 ## Security
 Private keys, API tokens, passwords and credentials must never
 be committed to this repository.
+
+## Security Vault
+See [`docs/SECURITY-VAULT.md`](docs/SECURITY-VAULT.md) for the local age-encrypted API secret vault, setup, runtime usage, recovery, and limitations.
