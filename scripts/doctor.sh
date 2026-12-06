@@ -1,11 +1,8 @@
 #!/data/data/com.termux/files/usr/bin/bash
 set -u
-for cmd in git ssh python node npm gh; do
-  if command -v "$cmd" >/dev/null 2>&1; then
-    echo "[OK] $cmd: $(command -v "$cmd")"
-  else
-    echo "[MISSING] $cmd"
-  fi
+for c in git ssh python node npm gh; do
+  command -v "$c" >/dev/null 2>&1 &&
+    echo "[OK] $c" || echo "[MISSING] $c"
 done
-echo "SSH public key:"
-[ -f "$HOME/.ssh/id_ed25519.pub" ] && ssh-keygen -lf "$HOME/.ssh/id_ed25519.pub"
+echo "SSH fingerprint:"
+ssh-keygen -lf "$HOME/.ssh/id_ed25519.pub"

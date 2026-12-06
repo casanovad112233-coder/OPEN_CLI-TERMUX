@@ -1,14 +1,14 @@
 # OPEN_CLI-TERMUX
 
-Cloud AI Multi-Agent CLI Environment for Android Termux.
+Secure Cloud AI Multi-Agent CLI Environment for Android Termux.
 
-## Core
-- Termux-based CLI controller
-- Git and private GitHub backup
+## Components
+- Git and GitHub backup
 - Python and Node.js runtime
 - SSH authentication
-- Secure environment configuration
-- Agent and automation workspace
+- Agent workspace
+- Automation and development scripts
 
 ## Security
-Never commit API keys, private SSH keys, tokens, or credentials.
+Private keys, API tokens, passwords and credentials must never
+be committed to this repository.
