@@ -16,3 +16,7 @@ node_modules/
 venv/
 logs/*
 !logs/.gitkeep
+# Encrypted secret material (defense in depth)
+*.age
+*.age.*
+.vault/
