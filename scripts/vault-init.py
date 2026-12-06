@@ -26,6 +26,9 @@ def _reject_symlink_components(path: Path) -> None:
 
 
 def _prepare_parent(vault: Path) -> None:
+    repo_root = Path(__file__).resolve().parents[1]
+    if vault.resolve().is_relative_to(repo_root):
+        raise ValueError("Vault must be stored outside the Git repository")
     parent = vault.parent
     _reject_symlink_components(parent)
     if not parent.exists():
