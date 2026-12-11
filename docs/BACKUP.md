@@ -9,16 +9,21 @@ They do not back up untracked or ignored files, external databases, Git LFS obje
     cd /path/to/OPEN_CLI-TERMUX
     BACKUP_DIR="$HOME/private-git-backups" bash scripts/backup.sh
 
+To install a daily 02:00 local-time schedule:
+    pkg install cronie
+    bash scripts/install-termux-cron.sh
+
+The installer does not overwrite an existing marked schedule. Start crond after reboot using Termux:Boot if Android stops the background service. Android battery/background restrictions can delay or prevent scheduled execution; verify the log and run a restore test.
+
 ## Windows PowerShell
     Set-Location C:\path\to\OPEN_CLI-TERMUX
     $env:GIT_BACKUP_DIR = "$HOME\PrivateGitBackups"
     .\scripts\backup.ps1
 
-## Scheduling
-Schedule only after confirming the target directory is private and has enough free space. A scheduled run stops if the working tree is dirty; it never silently commits or discards work.
+To install a daily 02:00 schedule for the current Windows user:
+    .\scripts\install-windows-backup-task.ps1
 
-- Termux: configure a user-managed scheduler only after manual testing.
-- Windows: use Task Scheduler with the repository directory as working directory.
+The installer refuses to overwrite a task with the same name. Review the task in Windows Task Scheduler and run it manually once.
 
 ## Restore test
     git clone /path/to/repository.bundle restored-repository
