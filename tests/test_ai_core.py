@@ -15,13 +15,14 @@ class ConfigTests(unittest.TestCase):
             init_config(target)
             self.assertEqual(target.read_text(), default_config())
             self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(load_config(target)["chat"]["default_provider"], "local")
             with self.assertRaises(FileExistsError):
                 init_config(target)
 
     def test_load_validates_timeout(self):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "ai.toml"
-            target.write_text('[chat]\\ntimeout_seconds = 2\\n')
+            target.write_text("[chat]\ntimeout_seconds = 2\n")
             with self.assertRaises(ValueError):
                 load_config(target)
 
@@ -51,6 +52,9 @@ class PolicyTests(unittest.TestCase):
     def test_shell_and_unknown_executables_are_not_allowed(self):
         self.assertFalse(classify_action(["bash", "-c", "echo unsafe"]).allowed)
         self.assertFalse(classify_action(["unknown-command"]).allowed)
+
+    def test_null_byte_is_rejected(self):
+        self.assertFalse(classify_action(["git", "status\x00"]).allowed)
 
 
 class RouterTests(unittest.TestCase):
