@@ -18,7 +18,7 @@ SENSITIVE = (".ssh", ".env", "credentials", "secrets", ".gnupg", "id_rsa", "id_e
 
 
 def classify_action(argv: list[str]) -> Decision:
-    if not argv or any(not isinstance(x, str) or not x or "\\x00" in x for x in argv):
+    if not argv or any(not isinstance(x, str) or not x or "\x00" in x for x in argv):
         return Decision(False, False, "Empty or invalid command.")
     command = argv[0].rsplit("/", 1)[-1]
     if command in DENIED:
