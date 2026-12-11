@@ -36,6 +36,16 @@ jobs:
       - name: Run workspace manager smoke tests
         shell: bash
         run: bash tests/test_workspace.sh
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate and test AI chatbot core
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m compileall -q opencli tests/test_ai_core.py
+          PYTHONPATH=. python -m unittest discover -s tests -p 'test_ai_*.py' -v
       - name: Validate PowerShell scripts
         shell: pwsh
         run: |

@@ -3,6 +3,9 @@
 All notable changes are recorded here. Dates use ISO 8601 (YYYY-MM-DD).
 
 ## Unreleased
+- Add a provider-neutral AI chatbot core with local llama.cpp, OpenAI, and Gemini adapters.
+- Add private TOML configuration, explicit provider selection, and execution-policy classification.
+- Add AI chatbot documentation and Python unit tests to CI.
 - Add a multi-project workspace manager with registration, status, safe sync, backup, diagnostics, and annotated releases.
 - Add disposable-repository smoke tests for workspace management.
 - Establish documentation, contribution, security, and backup standards.
