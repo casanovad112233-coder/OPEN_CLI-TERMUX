@@ -16,7 +16,7 @@ git -C "$HOME/project" commit -qm "test: initial commit"
 bash "$ROOT/scripts/workspace.sh" register sample "$HOME/project" >/dev/null
 bash "$ROOT/scripts/workspace.sh" list | grep -q 'sample'
 bash "$ROOT/scripts/workspace.sh" status sample >/dev/null
-bash "$ROOT/scripts/workspace.sh" doctor sample >/dev/null 2>&1 || true
+bash "$ROOT/scripts/workspace.sh" doctor sample >/dev/null
 if bash "$ROOT/scripts/workspace.sh" status missing >/dev/null 2>&1; then
   echo "Expected unknown project lookup to fail." >&2
   exit 1
