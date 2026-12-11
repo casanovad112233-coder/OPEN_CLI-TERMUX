@@ -2,12 +2,13 @@
 
 A reproducible development workspace for Android Termux, with Git/GitHub tooling, SSH authentication, Python/Node.js runtimes, and project automation.
 
-Scope: setup and maintenance scripts only. No API credentials, private keys, or third-party AI service access are bundled.
+No API credentials, private keys, or model weights are bundled. AI provider adapters use credentials supplied at runtime by the user.
 
 ## Supported environment
 - Android with Termux (aarch64 tested by maintainer)
 - Bash and Git
-- Optional: OpenSSH, Python, Node.js/npm, GitHub CLI
+- Python 3.11+ for the AI assistant (standard library only)
+- Optional: OpenSSH, Node.js/npm, GitHub CLI
 
 Other Linux environments may work but are not yet claimed as tested.
 
@@ -16,6 +17,7 @@ Other Linux environments may work but are not yet claimed as tested.
 - agents: agent configuration and notes
 - config: non-secret configuration templates
 - docs: operational documentation
+- opencli: AI assistant core and provider adapters
 - scripts: diagnostics and backup scripts
 - workspace: workspace-specific content
 
@@ -39,6 +41,21 @@ Manage multiple local Git repositories from one CLI:
     bash scripts/workspace.sh backup open-cli-termux
 
 The manager keeps a local project registry outside Git, refuses unsafe syncs, never force-pushes, and delegates backups to each project's existing backup script. See [docs/WORKSPACE_MANAGER.md](docs/WORKSPACE_MANAGER.md).
+
+## Hybrid AI assistant — Phase 1
+
+Python 3.11+ is required. Initialize a private configuration file and inspect provider readiness:
+
+    python -m opencli init
+    python -m opencli status
+
+Start a conversation with an explicitly selected provider:
+
+    python -m opencli chat --provider local
+    python -m opencli chat --provider openai
+    python -m opencli chat --provider gemini
+
+See [docs/AI_CHATBOT.md](docs/AI_CHATBOT.md) for model configuration, API credentials, privacy, and execution-policy boundaries. Provider selection is explicit; the application never silently sends local prompts to a paid cloud provider. Phase 1 classifies proposed actions but does not execute AI-generated commands.
 
 ## Safe backup
 After committing changes, run:
