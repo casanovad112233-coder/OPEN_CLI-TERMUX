@@ -1,8 +1,6 @@
-import os
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 from opencli.config import default_config, init_config, load_config
 from opencli.policy import classify_action
@@ -23,7 +21,7 @@ class ConfigTests(unittest.TestCase):
     def test_load_validates_timeout(self):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "ai.toml"
-            target.write_text('[chat]\ntimeout_seconds = 2\n')
+            target.write_text('[chat]\\ntimeout_seconds = 2\\n')
             with self.assertRaises(ValueError):
                 load_config(target)
 
@@ -39,8 +37,9 @@ class PolicyTests(unittest.TestCase):
         self.assertTrue(result.allowed)
         self.assertTrue(result.requires_approval)
 
-    def test_force_push_is_blocked(self):
+    def test_force_push_and_force_with_lease_are_blocked(self):
         self.assertFalse(classify_action(["git", "push", "--force"]).allowed)
+        self.assertFalse(classify_action(["git", "push", "--force-with-lease"]).allowed)
 
     def test_pull_requires_fast_forward_only(self):
         self.assertFalse(classify_action(["git", "pull"]).allowed)
