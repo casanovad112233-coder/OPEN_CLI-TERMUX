@@ -12,7 +12,25 @@ def config_path() -> Path:
 
 
 def default_config() -> str:
-    return '''# OPEN_CLI-TERMUX AI configuration. No API keys belong in this file.\n[chat]\ndefault_provider = "local"\ntimeout_seconds = 90\n\n[local]\n# llama.cpp server OpenAI-compatible API base URL\nbase_url = "http://127.0.0.1:8080/v1"\nmodel = ""\n\n[openai]\n# Set OPENAI_API_KEY in the Termux environment.\nbase_url = "https://api.openai.com/v1"\nmodel = ""\n\n[gemini]\n# Set GEMINI_API_KEY in the Termux environment.\nmodel = ""\n'''
+    return """# OPEN_CLI-TERMUX AI configuration. No API keys belong in this file.
+[chat]
+default_provider = "local"
+timeout_seconds = 90
+
+[local]
+# llama.cpp server OpenAI-compatible API base URL
+base_url = "http://127.0.0.1:8080/v1"
+model = ""
+
+[openai]
+# Set OPENAI_API_KEY in the Termux environment.
+base_url = "https://api.openai.com/v1"
+model = ""
+
+[gemini]
+# Set GEMINI_API_KEY in the Termux environment.
+model = ""
+"""
 
 
 def init_config(path: Path | None = None) -> Path:
