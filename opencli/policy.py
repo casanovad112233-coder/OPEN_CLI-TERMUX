@@ -18,7 +18,7 @@ SENSITIVE = (".ssh", ".env", "credentials", "secrets", ".gnupg", "id_rsa", "id_e
 
 
 def classify_action(argv: list[str]) -> Decision:
-    if not argv or any(not isinstance(x, str) or not x or "\x00" in x for x in argv):
+    if not argv or any(not isinstance(x, str) or not x or "\\x00" in x for x in argv):
         return Decision(False, False, "Empty or invalid command.")
     command = argv[0].rsplit("/", 1)[-1]
     if command in DENIED:
@@ -33,7 +33,7 @@ def classify_action(argv: list[str]) -> Decision:
         if sub in READ_ONLY_GIT:
             return Decision(True, False, "Read-only Git operation.")
         if sub in APPROVAL_GIT:
-            if "--force" in lowered or "-f" in lowered or "--hard" in lowered:
+            if any(flag in lowered for flag in ("--force", "-f", "--hard", "--force-with-lease", "--mirror")):
                 return Decision(False, False, "Force or destructive Git flags are blocked.")
             if sub == "pull" and "--ff-only" not in argv:
                 return Decision(False, False, "Git pull must include --ff-only.")
