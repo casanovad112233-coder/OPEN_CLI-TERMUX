@@ -139,7 +139,7 @@ for_each_project() {
   local selected="${2:-}"
   if [[ -n "$selected" ]]; then
     local path
-    path="$(resolve_project "$selected")"
+    path="$(resolve_project "$selected")" || return 1
     "$action" "$path"
     return
   fi
@@ -234,7 +234,7 @@ main() {
     help|-h|--help) usage ;;
     register) register_project "${1:-}" "${2:-.}" ;;
     list) list_projects ;;
-    status) if [[ -n "${1:-}" ]]; then show_status "$(resolve_project "$1")"; else for_each_project show_status; fi ;;
+    status) if [[ -n "${1:-}" ]]; then local selected_path; selected_path="$(resolve_project "$1")" || exit 1; show_status "$selected_path"; else for_each_project show_status; fi ;;
     sync) for_each_project sync_project "${1:-}" ;;
     backup) for_each_project backup_project "${1:-}" ;;
     doctor) for_each_project doctor_project "${1:-}" ;;
