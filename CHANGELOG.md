@@ -3,6 +3,8 @@
 All notable changes are recorded here. Dates use ISO 8601 (YYYY-MM-DD).
 
 ## Unreleased
+- Add a multi-project workspace manager with registration, status, safe sync, backup, diagnostics, and annotated releases.
+- Add disposable-repository smoke tests for workspace management.
 - Establish documentation, contribution, security, and backup standards.
 - Add cross-platform Git bundle backup scripts.
 - Add GitHub Actions validation for shell syntax and whitespace errors.

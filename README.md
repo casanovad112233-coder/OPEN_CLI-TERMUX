@@ -27,6 +27,19 @@ Other Linux environments may work but are not yet claimed as tested.
 
 The diagnostic script reports whether expected tools are installed. SSH fingerprint output requires a public key to exist.
 
+## Personal Engineering Workspace Manager
+
+Manage multiple local Git repositories from one CLI:
+
+    bash scripts/workspace.sh register open-cli-termux "$HOME/OPEN_CLI-TERMUX"
+    bash scripts/workspace.sh list
+    bash scripts/workspace.sh status
+    bash scripts/workspace.sh doctor
+    bash scripts/workspace.sh sync open-cli-termux
+    bash scripts/workspace.sh backup open-cli-termux
+
+The manager keeps a local project registry outside Git, refuses unsafe syncs, never force-pushes, and delegates backups to each project's existing backup script. See [docs/WORKSPACE_MANAGER.md](docs/WORKSPACE_MANAGER.md).
+
 ## Safe backup
 After committing changes, run:
 - Termux/Linux: bash scripts/backup.sh
