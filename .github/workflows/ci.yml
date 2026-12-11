@@ -33,6 +33,9 @@ jobs:
             echo "Checking $script"
             bash -n "$script"
           done
+      - name: Run workspace manager smoke tests
+        shell: bash
+        run: bash tests/test_workspace.sh
       - name: Validate PowerShell scripts
         shell: pwsh
         run: |
